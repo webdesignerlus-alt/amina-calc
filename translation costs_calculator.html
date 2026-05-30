@@ -1,0 +1,145 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap');
+.cc { background:#111; font-family:'DM Sans',sans-serif; min-height:100vh; padding:28px 16px 40px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; }
+.cc-logo { font-family:'DM Serif Display',Georgia,serif; font-size:20px; color:#fff; text-align:center; margin:0 0 3px; }
+.cc-sub { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:#7db9e8; text-align:center; margin:0 0 2px; }
+.cc-sub3 { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:#d4a843; text-align:center; margin:0 0 20px; font-style:italic; }
+.cc-rule { width:32px; height:1px; background:rgba(255,255,255,0.15); margin:0 auto 20px; }
+
+.cc-service { width:100%; max-width:360px; margin-bottom:10px; background:#1c1c1c; border:1px solid #2e2e2e; border-radius:14px; overflow:hidden; }
+.cc-stripe { height:3px; background:linear-gradient(90deg,#8a9ba8,#c8d8e4,#8a9ba8); }
+.cc-sinner { padding:12px 14px 14px; }
+.cc-sname { font-family:'DM Serif Display',Georgia,serif; font-size:14px; color:#fff; line-height:1.3; margin-bottom:2px; }
+.cc-sname-ru { font-size:10px; color:#7db9e8; margin-bottom:1px; }
+.cc-sname-fr { font-size:10px; color:#d4a843; font-style:italic; margin-bottom:8px; }
+.cc-sprice { font-size:11px; color:rgba(255,255,255,0.3); margin-bottom:12px; }
+
+.cc-stepper { display:flex; align-items:center; justify-content:space-between; gap:0; width:100%; }
+
+.cc-btn {
+  flex:1;
+  height:44px;
+  border:1px solid rgba(255,255,255,0.18);
+  background:rgba(255,255,255,0.06);
+  color:#fff; font-size:22px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background 0.15s;
+}
+.cc-btn-minus { border-radius:10px 0 0 10px; border-right:none; }
+.cc-btn-plus  { border-radius:0 10px 10px 0; border-left:none; }
+.cc-btn:hover { background:rgba(255,255,255,0.13); }
+
+.cc-qty-wrap {
+  flex:1; height:44px;
+  border-top:1px solid rgba(255,255,255,0.18);
+  border-bottom:1px solid rgba(255,255,255,0.18);
+  background:rgba(255,255,255,0.03);
+  display:flex; align-items:center; justify-content:center;
+}
+.cc-qty { font-family:'DM Serif Display',Georgia,serif; font-size:22px; color:#fff; text-align:center; }
+
+.cc-sub-total-wrap {
+  flex:1.4; height:44px;
+  border:1px solid rgba(212,168,67,0.3);
+  border-radius:0 10px 10px 0;
+  border-left:none;
+  background:rgba(212,168,67,0.07);
+  display:flex; align-items:center; justify-content:center;
+}
+.cc-btn-plus { border-radius:0; border-left:none; border-right:none; flex:1; }
+.cc-sub-total { font-size:14px; font-weight:500; color:#d4a843; text-align:center; padding:0 6px; }
+
+.cc-total-card { width:100%; max-width:360px; margin-top:6px; background:#1c1c1c; border:1px solid #2e2e2e; border-radius:14px; overflow:hidden; }
+.cc-total-inner { padding:16px 16px 14px; text-align:center; }
+.cc-total-label { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); margin:0 0 6px; }
+.cc-total-num { font-family:'DM Serif Display',Georgia,serif; font-size:40px; color:#fff; margin:0; line-height:1; }
+.cc-note { font-size:11px; color:rgba(255,255,255,0.3); margin:8px 0 0; font-style:italic; display:none; line-height:1.6; }
+.cc-bkd { border-top:1px solid #2a2a2a; padding:10px 16px; display:flex; flex-direction:column; gap:5px; }
+.cc-bkd-row { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.45); }
+.cc-bkd-row span:last-child { color:#d4a843; }
+
+.cc-reset { margin-top:14px; width:100%; max-width:360px; padding:9px; background:transparent; border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:rgba(255,255,255,0.35); font-size:12px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background 0.15s; }
+.cc-reset:hover { background:rgba(255,255,255,0.05); }
+</style>
+
+<div class="cc">
+  <p class="cc-logo">Translation Calculator</p>
+  <p class="cc-sub">Калькулятор стоимости перевода</p>
+  <p class="cc-sub3">Calculateur de coût de traduction</p>
+  <div class="cc-rule"></div>
+
+  <div id="cards"></div>
+
+  <div class="cc-total-card">
+    <div class="cc-stripe"></div>
+    <div class="cc-total-inner">
+      <p class="cc-total-label">Total &nbsp;·&nbsp; Итого &nbsp;·&nbsp; Total</p>
+      <p class="cc-total-num" id="total">0 ₽</p>
+      <p class="cc-note" id="note">Includes translation &amp; notarization<br>Включая нотариальное заверение<br>Frais de notarisation inclus</p>
+    </div>
+    <div class="cc-bkd" id="breakdown"></div>
+  </div>
+
+  <button class="cc-reset" onclick="resetAll()">Reset · Сбросить · Réinitialiser</button>
+</div>
+
+<script>
+var S=[
+  {id:'p1',en:'Passport — main pages',      ru:'Паспорт — основные страницы',       fr:'Passeport — pages principales',  price:1200},
+  {id:'p2',en:'Full passport for RVPO',      ru:'Паспорт для РВПО — все страницы',   fr:'Passeport complet pour RVPO',    price:1800},
+  {id:'p3',en:'Police clearance certificate',ru:'Справка об отсутствии судимости',   fr:'Casier judiciaire vierge',       price:1200},
+  {id:'p4',en:'School certificate / degree', ru:'Аттестат / диплом',                 fr:'Baccalauréat / diplôme',         price:1600},
+  {id:'p5',en:'Academic transcript',         ru:'Транскрипт (приложение к диплому)', fr:'Relevé de notes',                price:1600}
+];
+var Q={};
+S.forEach(function(s){Q[s.id]=0;});
+
+function build(){
+  var html='';
+  S.forEach(function(s){
+    html+='<div class="cc-service"><div class="cc-stripe"></div><div class="cc-sinner">';
+    html+='<div class="cc-sname">'+s.en+'</div>';
+    html+='<div class="cc-sname-ru">'+s.ru+'</div>';
+    html+='<div class="cc-sname-fr">'+s.fr+'</div>';
+    html+='<div class="cc-sprice">'+s.price.toLocaleString()+' ₽ per document</div>';
+    html+='<div class="cc-stepper">';
+    html+='<button class="cc-btn cc-btn-minus" onclick="ch(\''+s.id+'\',-1)">−</button>';
+    html+='<div class="cc-qty-wrap"><span class="cc-qty" id="q-'+s.id+'">0</span></div>';
+    html+='<button class="cc-btn cc-btn-plus" onclick="ch(\''+s.id+'\',1)">+</button>';
+    html+='<div class="cc-sub-total-wrap"><span class="cc-sub-total" id="r-'+s.id+'">—</span></div>';
+    html+='</div></div></div>';
+  });
+  document.getElementById('cards').innerHTML=html;
+}
+
+function ch(id,d){
+  Q[id]=Math.max(0,Q[id]+d);
+  document.getElementById('q-'+id).textContent=Q[id];
+  var s=S.find(function(x){return x.id===id;});
+  var el=document.getElementById('r-'+id);
+  el.textContent=Q[id]>0?(Q[id]*s.price).toLocaleString()+' ₽':'—';
+  update();
+}
+
+function update(){
+  var total=0,lines='';
+  S.forEach(function(s){
+    if(Q[s.id]>0){
+      var sub=Q[s.id]*s.price;
+      total+=sub;
+      lines+='<div class="cc-bkd-row"><span>'+s.en+' × '+Q[s.id]+'</span><span>'+sub.toLocaleString()+' ₽</span></div>';
+    }
+  });
+  document.getElementById('total').textContent=total.toLocaleString()+' ₽';
+  document.getElementById('breakdown').innerHTML=lines;
+  document.getElementById('note').style.display=total>0?'block':'none';
+}
+
+function resetAll(){
+  S.forEach(function(s){Q[s.id]=0;});
+  build();update();
+}
+
+build();
+</script>
